@@ -27,6 +27,22 @@ bash install.sh --profile perso,pro   # profils superposés (mémorisés dans ~/
 bash install.sh --skip brew,ssh       # étapes: xcode,brew,shell,git,ssh,skills,apps
 ```
 
+## Commande `my-env`
+
+Une fois le shell rechargé, `bin/my-env` est dans le `PATH`:
+
+```sh
+my-env setup                  # = bash install.sh (mêmes options: --dry-run, --profile, --skip)
+my-env skill-update --check   # liste les skills publics qui ont bougé en amont, ne modifie rien
+my-env skill-update           # montre commits + diff, demande, réécrit le SHA du skills.list, réinstalle
+my-env skill-update --yes     # applique tout sans demander
+my-env ssh-key                # clé SSH si absente
+```
+
+`skill-update` ne suit jamais une branche: il propose le HEAD amont, tu relis le diff, il remplace le SHA dans
+`<couche>/skills.list` puis relance l'étape `skills`. Il ne commite pas. Les skills figés sur un tag, les skills
+locaux (`my-skills/`, liens symboliques) et ceux hors `skills.list` (`aws-*`, `vespa`) sont ignorés.
+
 ## Organisation
 
 ```
@@ -39,7 +55,8 @@ my-skills/              catalogue de MES skills Claude (un dossier par skill, av
 shell/init.sh           chargeur sourcé par ~/.zshrc (ne pas y mettre de config perso)
 git/gitconfig           alias et réglages git partagés (l'identité reste dans ~/.gitconfig)
 apps-configs/           configs d'apps à restaurer (Rectangle)
-scripts/                lib.sh (fonctions communes), ssh-key.sh
+bin/my-env              commande unique: setup, skill-update, ssh-key
+scripts/                lib.sh (fonctions communes), ssh-key.sh, skill-update.sh
 .githooks/pre-commit    refuse un commit qui ressemble à un secret
 ```
 
@@ -61,7 +78,7 @@ https://github.com/<qui>/<repo>.git  <chemin dans le dépôt>  <SHA complet ou t
 ```
 
 - Le commit d'un skill public est **obligatoire**: un skill est un prompt exécuté par l'agent, pas de branche flottante.
-  Pour monter de version: relire le diff amont, puis changer le SHA (40 caractères) dans la ligne.
+  Pour monter de version: `my-env skill-update` (relecture du diff incluse), ou à la main en changeant le SHA (40 caractères).
 - Un dossier déjà présent dans `~/.claude/skills` et non géré par `install.sh` n'est jamais écrasé: il devient `<nom>.pre-my-env`.
 - Retirer une ligne ne désinstalle rien: supprimer le dossier à la main dans `~/.claude/skills`.
 - Pas de chemin en dur dans un skill: passer par une variable d'environnement définie dans `env.sh`

@@ -10,6 +10,7 @@ elif [ -x /usr/local/bin/brew ]; then
 fi
 
 path_prepend "$HOME/.local/bin"
+path_prepend "$MY_ENV_DIR/bin"   # commande `my-env` (setup, skill-update...)
 
 # z: navigation par fréquence (brew "z")
 [ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/z.sh" ] && . "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/z.sh"

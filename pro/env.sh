@@ -2,4 +2,4 @@
 # Pas de secrets ni de hosts internes: dépôt public.
 
 # Racine du wiki Obsidian (skill wiki-llm)
-export WIKI_ROOT="$HOME/Obsidian-LLM-wiki"
+export WIKI_ROOT="$HOME/Obsidian-claude"

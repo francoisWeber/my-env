@@ -10,5 +10,5 @@
 
 # mattpocock/skills (licence MIT). Amont: "grilling" contient le texte; "grill-me" n'est plus qu'un
 # wrapper qui l'appelle (conserve la commande /grill-me). L'ancien texte local a été réécrit en amont.
-https://github.com/mattpocock/skills.git  skills/productivity/grilling  5863806dd4e15c63174bee4e7515a4256792ecfa
+https://github.com/mattpocock/skills.git  skills/productivity/grilling  de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
 https://github.com/mattpocock/skills.git  skills/productivity/grill-me  5863806dd4e15c63174bee4e7515a4256792ecfa

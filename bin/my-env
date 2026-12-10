@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Point d'entrée unique du dépôt (dans le PATH via common/env.sh).
+#
+#   my-env setup [options install.sh]    tout installer / réconcilier (= bash install.sh)
+#   my-env skill-update [options]        monter de version les skills publics figés
+#   my-env ssh-key [chemin]              générer la clé SSH si absente
+#   my-env help
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() { sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+cmd="${1:-help}"
+if [ $# -gt 0 ]; then shift; fi
+
+case "$cmd" in
+  setup)        exec bash "$ROOT/install.sh" "$@" ;;
+  skill-update) exec bash "$ROOT/scripts/skill-update.sh" "$@" ;;
+  ssh-key)      exec bash "$ROOT/scripts/ssh-key.sh" "$@" ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit 1 ;;
+esac
