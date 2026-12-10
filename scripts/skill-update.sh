@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Monte de version les skills Claude PUBLICS figés dans les skills.list actifs
-# (lignes "<url git> <chemin> <commit>"). Les skills locaux (my-skills/) sont des liens
-# symboliques: toujours à jour, rien à faire.
+# Met à jour les skills Claude actifs (skills.list des profils actifs) dans ~/.claude/skills.
 #
-# Pour chaque skill dont le dossier a changé en amont: affiche les commits et le diff,
-# demande confirmation, réécrit le SHA dans le skills.list, puis relance l'étape "skills"
-# d'install.sh pour recopier dans ~/.claude/skills. Ne commite rien.
+# 1. Skills PUBLICS (lignes "<url git> <chemin> <commit>"): pour chaque skill dont le dossier a
+#    changé en amont, affiche les commits et le diff, demande confirmation, réécrit le SHA.
+# 2. Réconciliation (toujours): relance l'étape "skills" d'install.sh, qui recopie les skills
+#    publics et RE-LIE mes skills perso (my-skills/) absents de ~/.claude/skills.
+# Ne commite rien.
 #
 #   my-env skill-update              interactif (o = appliquer, n = ignorer, d = voir le diff)
 #   my-env skill-update --check      montre ce qui serait mis à jour, ne modifie rien (alias: -n, --dry-run)
@@ -122,17 +122,16 @@ for layer in $(layers); do
 done
 
 echo
-if [ "$CHECKED" = 0 ]; then ok "Aucun skill public dans les skills.list actifs."; exit 0; fi
-
-if [ "$DRY_RUN" = 1 ]; then
-  [ "$PENDING" = 0 ] && ok "Rien à mettre à jour." || warn "$PENDING skill(s) à mettre à jour (relance sans --check)."
-  exit 0
+if [ "$CHECKED" = 0 ]; then ok "Aucun skill public dans les skills.list actifs."
+elif [ "$DRY_RUN" = 1 ]; then
+  if [ "$PENDING" = 0 ]; then ok "Skills publics: rien à mettre à jour."
+  else warn "$PENDING skill(s) public(s) à mettre à jour (relance sans --check)."; fi
+elif [ "$APPLIED" -gt 0 ]; then
+  ok "$APPLIED skill(s) public(s) mis à jour dans les skills.list. Relis puis commite (git diff)."
 fi
 
-if [ "$APPLIED" -gt 0 ]; then
-  log "Réinstallation des skills dans ~/.claude/skills"
-  bash "$MY_ENV_DIR/install.sh" --skip xcode,brew,shell,git,ssh,apps
-  ok "$APPLIED skill(s) mis à jour. Relis puis commite les skills.list (git diff)."
-else
-  ok "Rien appliqué."
-fi
+# Réconciliation de ~/.claude/skills avec les skills.list, TOUJOURS (pas seulement après une montée de SHA):
+# re-lie les skills perso (my-skills/) supprimés ou remplacés, recopie les skills publics manquants.
+# C'est l'étape "skills" d'install.sh, idempotente; avec --check elle ne fait qu'afficher (--dry-run).
+log "Réconciliation de ~/.claude/skills"
+bash "$MY_ENV_DIR/install.sh" --skip xcode,brew,shell,git,ssh,apps $([ "$DRY_RUN" = 1 ] && echo --dry-run)
